@@ -2,7 +2,7 @@
 from abc import abstractmethod
 from math import isfinite
 from entidad import Entidad
-
+from excepciones import ServicioInvalidoError
 
 class Servicio(Entidad):
     """Clase abstracta que representa los servicios de Software FJ."""
@@ -23,21 +23,21 @@ class Servicio(Entidad):
 
     def cambiar_disponibilidad(self, estado):
         if not isinstance(estado, bool):
-            raise ValueError("El estado debe ser booleano.")
+            raise ServicioInvalidoError("El estado debe ser booleano.")
         self._disponible = estado
 
     def validar(self):
         """Valida los datos generales del servicio."""
 
         if not isinstance(self._nombre, str) or not self._nombre.strip():
-            raise ValueError("El nombre del servicio es obligatorio.")
+            raise ServicioInvalidoError("El nombre del servicio es obligatorio.")
 
         if (
             type(self._tarifa) not in (int, float)
             or not isfinite(self._tarifa)
             or self._tarifa <= 0
         ):
-            raise ValueError("La tarifa debe ser un número positivo.")
+            raise ServicioInvalidoError("La tarifa debe ser un número positivo.")
 
         return True
 
@@ -46,16 +46,16 @@ class Servicio(Entidad):
 
         for valor in (duracion, descuento, impuesto):
             if type(valor) not in (int, float) or not isfinite(valor):
-                raise ValueError("Los parámetros deben ser numéricos y finitos.")
+                raise ServicioInvalidoError("Los parámetros deben ser numéricos y finitos.")
 
         if duracion <= 0:
-            raise ValueError("La duración debe ser mayor que cero.")
+            raise ServicioInvalidoError("La duración debe ser mayor que cero.")
 
         if not 0 <= descuento <= 100:
-            raise ValueError("El descuento debe estar entre 0 y 100.")
+            raise ServicioInvalidoError("El descuento debe estar entre 0 y 100.")
 
         if impuesto < 0:
-            raise ValueError("El impuesto no puede ser negativo.")
+            raise ServicioInvalidoError("El impuesto no puede ser negativo.")
 
     def aplicar_ajustes(self, costo, descuento, impuesto):
         """Aplica descuentos e impuestos al costo base."""
@@ -64,7 +64,7 @@ class Servicio(Entidad):
         costo = costo * (1 + impuesto / 100)
 
         if not isfinite(costo):
-            raise ValueError("El costo calculado no es válido.")
+            raise ServicioInvalidoError("El costo calculado no es válido.")
 
         return round(costo, 2)
 
@@ -89,7 +89,7 @@ class ReservaSala(Servicio):
         super().validar()
 
         if type(self._capacidad) is not int or self._capacidad <= 0:
-            raise ValueError("La capacidad debe ser un entero positivo.")
+            raise ServicioInvalidoError("La capacidad debe ser un entero positivo.")
 
         return True
 
@@ -118,7 +118,7 @@ class AlquilerEquipo(Servicio):
         super().validar()
 
         if type(self._cantidad) is not int or self._cantidad <= 0:
-            raise ValueError("La cantidad debe ser un entero positivo.")
+            raise ServicioInvalidoError("La cantidad debe ser un entero positivo.")
 
         return True
 
@@ -150,7 +150,7 @@ class Asesoria(Servicio):
             not isinstance(self._especialidad, str)
             or not self._especialidad.strip()
         ):
-            raise ValueError("La especialidad es obligatoria.")
+            raise ServicioInvalidoError("La especialidad es obligatoria.")
 
         return True
 

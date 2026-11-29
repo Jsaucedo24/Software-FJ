@@ -1,7 +1,7 @@
 
 import re
 from entidad import Entidad
-
+from excepciones import ClienteInvalidoError
 
 class Cliente(Entidad):
     """Clase encargada de gestionar los datos del cliente."""
@@ -35,23 +35,17 @@ class Cliente(Entidad):
         return self.__telefono
 
     def validar(self):
-        """Valida los datos personales del cliente."""
-
         if not isinstance(self.__nombre, str) or not self.__nombre.strip():
-            raise ValueError("El nombre no puede estar vacío.")
+            raise ClienteInvalidoError("El nombre no puede estar vacío.")
 
         if not isinstance(self.__documento, str) or not self.__documento.isdigit():
-            raise ValueError("El documento debe contener solo números.")
+            raise ClienteInvalidoError("El documento debe contener solo números.")
 
-        if not isinstance(self.__correo, str) or not re.fullmatch(
-            r"[^@\s]+@[^@\s]+\.[^@\s]+", self.__correo
-        ):
-            raise ValueError("El correo electrónico no es válido.")
+        if not isinstance(self.__correo, str) or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", self.__correo):
+            raise ClienteInvalidoError("El correo electrónico no es válido.")
 
-        if not isinstance(self.__telefono, str) or not re.fullmatch(
-            r"[0-9]{10}", self.__telefono
-        ):
-            raise ValueError("El teléfono debe contener 10 dígitos.")
+        if not isinstance(self.__telefono, str) or not re.fullmatch(r"[0-9]{10}", self.__telefono):
+            raise ClienteInvalidoError("El teléfono debe contener 10 dígitos.")
 
         return True
 
