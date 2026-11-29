@@ -3,7 +3,12 @@ from math import isfinite
 from entidad import Entidad
 from cliente import Cliente
 from servicios import Servicio
-
+from excepciones import (
+    ReservaInvalidaError,
+    ServicioNoDisponibleError,
+    ServicioInvalidoError,
+    CalculoCostoError
+)
 
 class Reserva(Entidad):
     """Clase encargada de gestionar las reservas de servicios."""
@@ -31,17 +36,17 @@ class Reserva(Entidad):
         """Valida los datos necesarios para crear una reserva."""
 
         if not isinstance(self.__cliente, Cliente):
-            raise ValueError("El cliente no es válido.")
+            raise ReservaInvalidaError("El cliente no es válido.")
 
         if not isinstance(self.__servicio, Servicio):
-            raise ValueError("El servicio no es válido.")
+            raise ReservaInvalidaError("El servicio no es válido.")
 
         if (
             type(self.__duracion) not in (int, float)
             or not isfinite(self.__duracion)
             or self.__duracion <= 0
         ):
-            raise ValueError("La duración debe ser mayor que cero.")
+            raise ReservaInvalidaError("La duración debe ser mayor que cero.")
 
         return True
 
@@ -49,10 +54,10 @@ class Reserva(Entidad):
         """Confirma la reserva si el servicio está disponible."""
 
         if self.__estado != "Pendiente":
-            raise ValueError("Solo se pueden confirmar reservas pendientes.")
+            raise ReservaInvalidaError("Solo se pueden confirmar reservas pendientes.")
 
         if not self.__servicio.disponible:
-            raise ValueError("El servicio no está disponible.")
+            raise ServicioNoDisponibleError("El servicio no está disponible.")
 
         self.__servicio.cambiar_disponibilidad(False)
         self.__estado = "Confirmada"
@@ -63,7 +68,7 @@ class Reserva(Entidad):
         """Cancela una reserva pendiente o confirmada."""
 
         if self.__estado not in ("Pendiente", "Confirmada"):
-            raise ValueError("No se puede cancelar esta reserva.")
+            raise ReservaInvalidaError("No se puede cancelar esta reserva.")
 
         if self.__estado == "Confirmada":
             self.__servicio.cambiar_disponibilidad(True)
@@ -72,15 +77,24 @@ class Reserva(Entidad):
 
         return "Reserva cancelada correctamente."
 
+
     def procesar(self, descuento=0, impuesto=0):
         """Calcula el costo y finaliza una reserva confirmada."""
 
         if self.__estado != "Confirmada":
-            raise ValueError("La reserva debe estar confirmada.")
+            raise ReservaInvalidaError(
+                "La reserva debe estar confirmada."
+            )
 
-        self.__costo = self.__servicio.calcular_costo(
-            self.__duracion, descuento, impuesto
-        )
+        try:
+            self.__costo = self.__servicio.calcular_costo(
+                self.__duracion, descuento, impuesto
+            )
+
+        except (ServicioInvalidoError, ArithmeticError) as error:
+            raise CalculoCostoError(
+                "No fue posible calcular el costo de la reserva."
+            ) from error
 
         self.__estado = "Procesada"
         self.__servicio.cambiar_disponibilidad(True)
